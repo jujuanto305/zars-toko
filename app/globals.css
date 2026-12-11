@@ -1,0 +1,31 @@
+:root{--m:#410000;--bg:#fbf8f7;--l:#e6d9d7;--s:#725d5d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#241414;font:16px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:20px}
+h1,h2{font-family:Georgia,serif;color:var(--m);margin:16px 0 8px}
+a{color:var(--m)}small{color:var(--s)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--l);padding:8px 20px}
+.brand img{height:48px;width:auto;display:block}
+.top nav{display:flex;align-items:center;gap:18px}
+.top nav a{text-decoration:none;font-weight:600}
+form{display:grid;gap:10px;margin:12px 0}
+input,select,button{font:inherit;padding:10px 12px;border:1px solid var(--l);border-radius:8px;max-width:100%}
+input,select{width:100%;background:#fff}
+button{background:var(--m);color:#fff;border-color:var(--m);cursor:pointer}
+button:hover{opacity:.9}
+button.plain{background:none;color:var(--m);border:0;padding:0;font-weight:600}
+.top nav form{margin:0}
+p[role=alert]{background:#f3e9e7;color:var(--m);padding:10px 14px;border-radius:8px}
+.auth{max-width:380px;margin:24px auto;background:#fff;border:1px solid var(--l);border-radius:12px;padding:24px}
+.panel{background:#fff;border:1px solid var(--l);border-radius:10px;padding:16px;margin:16px 0}
+main ul{list-style:none;padding:0}
+main li{background:#fff;border:1px solid var(--l);border-radius:10px;padding:12px 14px;margin:10px 0}
+main li form{display:inline-block;margin:6px 6px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.grid .kartu{padding:0;margin:0;overflow:hidden;display:flex;flex-direction:column}
+.foto{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--m);color:#fff;display:flex;align-items:center;justify-content:center;font:700 44px Georgia,serif}
+.isi{padding:12px;display:grid;gap:6px}
+.isi form{display:grid;margin:0}
+.harga{color:var(--m);font-weight:700}
+.badge{padding:2px 10px;border-radius:99px;font-size:13px;background:#eee}
+.badge.menunggu{background:#fdf0cf;color:#7a5200}.badge.dibayar{background:#dff3e3;color:#145a24}.badge.batal{background:#f6dcdc;color:#8a1c1c}
