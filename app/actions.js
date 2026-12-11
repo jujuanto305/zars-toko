@@ -32,7 +32,7 @@ export async function masuk(form) {
 export async function keluar() {
   const supabase = await createClient()
   await supabase.auth.signOut()
-  redirect('/masuk')
+  redirect('/')
 }
 
 export async function tambahProduk(form) {

@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '../../lib/supabase'
 import { tambahProduk } from '../actions'
@@ -17,7 +18,7 @@ export default async function Dashboard({ searchParams }) {
   if (penjual) query = query.eq('seller_id', id)
   const { data: produk } = await query
   const urlFoto = f => f ? supabase.storage.from('produk').getPublicUrl(f).data.publicUrl : null
-  const kirim = (aksi, pid, teks) => <form action={aksi}><input type="hidden" name="id" value={pid} /><button>{teks}</button></form>
+  const kirim = (aksi, pid, teks, kelas) => <form action={aksi}><input type="hidden" name="id" value={pid} /><button className={kelas}>{teks}</button></form>
 
   return <>
     <h1>Halo, {profil?.nama}</h1>
@@ -38,13 +39,19 @@ export default async function Dashboard({ searchParams }) {
     <ul className="grid">{produk?.map(p => {
       const f = urlFoto(p.foto)
       return <li key={p.id} className="kartu">
-        {f ? <img className="foto" src={f} alt={p.nama} /> : <div className="foto">{p.nama.slice(0, 1).toUpperCase()}</div>}
+        <Link href={`/produk/${p.id}`} className="kartu-link" aria-label={`Lihat detail ${p.nama}`}>
+          {f ? <img className="foto" src={f} alt={p.nama} loading="lazy" /> : <div className="foto">{p.nama.slice(0, 1).toUpperCase()}</div>}
+        </Link>
         <div className="isi">
-          <b>{p.nama}</b>
+          <h3><Link href={`/produk/${p.id}`} className="kartu-judul">{p.nama}</Link></h3>
           <span className="harga">Rp{p.harga.toLocaleString('id-ID')}</span>
           <small>{p.stok > 0 ? `Stok ${p.stok}` : 'Stok habis'}</small>
-          {!penjual && p.stok > 0 && kirim(beli, p.id, 'Beli')}
-          {!penjual && kirim(mulaiChat, p.id, 'Chat penjual')}
+          {!penjual && (
+            <div className="aksi">
+              {p.stok > 0 && kirim(beli, p.id, 'Beli')}
+              {kirim(mulaiChat, p.id, 'Chat', 'secondary')}
+            </div>
+          )}
         </div>
       </li>
     })}</ul>

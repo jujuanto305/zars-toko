@@ -7,6 +7,10 @@ const ke = teks => redirect(`/pesanan?pesan=${encodeURIComponent(teks)}`)
 
 export async function beli(form) {
   const supabase = await createClient()
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) {
+    redirect('/daftar?pesan=' + encodeURIComponent('Silakan daftar atau masuk terlebih dahulu untuk memesan produk.'))
+  }
   const { error } = await supabase.rpc('buat_pesanan', { p_produk: Number(form.get('id')) })
   if (error) ke(error.message)
   ke('Pesanan dibuat. Silakan transfer.')

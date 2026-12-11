@@ -1,23 +1,26 @@
 import './globals.css'
-import Link from 'next/link'
 import { createClient } from '../lib/supabase'
-import { keluar } from './actions'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
 
-export const metadata = { title: 'ZAR’S', description: 'Toko fashion ZAR’S' }
+export const metadata = {
+  title: 'ZAR’S — Toko Fashion Modern Minimalis',
+  description: 'Koleksi fashion modern minimalis dan natural dari ZAR’S.',
+}
 
 export default async function Layout({ children }) {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
-  return <html lang="id"><body>
-    <header className="top">
-      <Link href="/dashboard" className="brand"><img src="/logo.png" alt="ZAR’S" /></Link>
-      {data?.claims && <nav>
-        <Link href="/dashboard">Produk</Link>
-        <Link href="/chat">Chat</Link>
-        <Link href="/pesanan">Pesanan</Link>
-        <form action={keluar}><button className="plain">Keluar</button></form>
-      </nav>}
-    </header>
-    <main>{children}</main>
-  </body></html>
+  const loggedIn = Boolean(data?.claims)
+
+  return (
+    <html lang="id">
+      <body>
+        <a href="#main-content" className="skip-link">Langsung ke konten</a>
+        <Navbar loggedIn={loggedIn} />
+        <main id="main-content">{children}</main>
+        <Footer />
+      </body>
+    </html>
+  )
 }
