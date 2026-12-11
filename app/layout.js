@@ -17,6 +17,9 @@ export default async function Layout({ children }) {
     <html lang="id">
       <body>
         <a href="#main-content" className="skip-link">Langsung ke konten</a>
+        <div className="announce">
+          ZAR’S Fashion &bull; Modern Minimalis &amp; Natural &bull; Lihat katalog bebas tanpa login
+        </div>
         <Navbar loggedIn={loggedIn} />
         <main id="main-content">{children}</main>
         <Footer />

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createClient } from '../lib/supabase'
 import { beli } from './pesanan/actions'
 import { mulaiChat } from './chat/actions'
+import CatalogGrid from '../components/CatalogGrid'
 
 export default async function Home({ searchParams }) {
   const { pesan } = await searchParams
@@ -17,13 +18,19 @@ export default async function Home({ searchParams }) {
 
   const { data: produk } = await supabase.from('products').select().order('created_at', { ascending: false })
   const urlFoto = f => (f ? supabase.storage.from('produk').getPublicUrl(f).data.publicUrl : null)
-  const kirim = (aksi, pid, teks, kelas) => (
-    <form action={aksi}>
-      <input type="hidden" name="id" value={pid} />
-      <button type="submit" className={kelas}>{teks}</button>
-    </form>
-  )
-  const promptDaftar = '/daftar?pesan=' + encodeURIComponent('Daftar atau masuk terlebih dahulu untuk melanjutkan pembelian dan chat dengan penjual.')
+
+  const items = (produk ?? []).map(p => ({
+    id: p.id,
+    nama: p.nama,
+    harga: p.harga,
+    stok: p.stok,
+    fotoUrl: urlFoto(p.foto),
+  }))
+
+  const featured = items.find(p => p.stok > 0 && p.fotoUrl) || items.find(p => p.fotoUrl) || items[0]
+  const promptDaftar =
+    '/daftar?pesan=' +
+    encodeURIComponent('Daftar atau masuk terlebih dahulu untuk melanjutkan pembelian dan chat dengan penjual.')
 
   return (
     <>
@@ -39,15 +46,50 @@ export default async function Home({ searchParams }) {
           </p>
           <div className="hero-actions">
             <a href="#koleksi" className="btn">Jelajahi Koleksi</a>
-            <Link href="/tentang" className="btn secondary">Tentang ZAR’S</Link>
+            <Link href="/services" className="btn secondary">Lihat Layanan</Link>
+          </div>
+
+          <div className="hero-stats">
+            <div>
+              <strong>{items.length}</strong>
+              <span>Koleksi</span>
+            </div>
+            <div>
+              <strong>{items.filter(i => i.stok > 0).length}</strong>
+              <span>Siap Kirim</span>
+            </div>
+            <div>
+              <strong>Chat</strong>
+              <span>Langsung Penjual</span>
+            </div>
           </div>
         </div>
 
-        <div className="hero-visual">
-          <img src="/logo.png" alt="Logo ZAR’S" />
-          <p className="hero-quote">“Sederhana dalam potongan, hangat dalam warna, nyaman di setiap langkah.”</p>
-          <small>Koleksi siap pakai &bull; Konsultasi langsung dengan penjual</small>
-        </div>
+        {featured ? (
+          <Link href={`/produk/${featured.id}`} className="hero-featured" aria-label={`Lihat produk unggulan ${featured.nama}`}>
+            <div className="hero-featured-media">
+              {featured.fotoUrl ? (
+                <img src={featured.fotoUrl} alt={featured.nama} />
+              ) : (
+                <div className="foto" aria-hidden="true">{featured.nama.slice(0, 1).toUpperCase()}</div>
+              )}
+              <span className="stok-pill ready">Pilihan ZAR’S</span>
+            </div>
+            <div className="hero-featured-body">
+              <div>
+                <small>Sorotan Koleksi</small>
+                <strong>{featured.nama}</strong>
+              </div>
+              <span className="harga">Rp{featured.harga.toLocaleString('id-ID')}</span>
+            </div>
+          </Link>
+        ) : (
+          <div className="hero-visual">
+            <img src="/logo.png" alt="Logo ZAR’S" />
+            <p className="hero-quote">“Sederhana dalam potongan, hangat dalam warna, nyaman di setiap langkah.”</p>
+            <small>Koleksi siap pakai &bull; Konsultasi langsung dengan penjual</small>
+          </div>
+        )}
       </section>
 
       <section className="pillars" aria-label="Keunggulan ZAR’S">
@@ -56,8 +98,8 @@ export default async function Home({ searchParams }) {
           <p>Siluet rapi dengan bahan pilihan yang ringan dan mudah dipadupadankan sepanjang hari.</p>
         </div>
         <div className="pillar">
-          <h3>Lihat Bebas Tanpa Login</h3>
-          <p>Telusuri seluruh katalog, harga, dan stok secara terbuka. Daftar hanya saat siap memesan.</p>
+          <h3>Akses Terbuka</h3>
+          <p>Telusuri seluruh katalog, detail ukuran, harga, dan stok secara bebas tanpa perlu login.</p>
         </div>
         <div className="pillar">
           <h3>Chat Langsung Penjual</h3>
@@ -69,54 +111,35 @@ export default async function Home({ searchParams }) {
         <div className="section-head">
           <div>
             <h2 id="judul-koleksi">Koleksi ZAR’S</h2>
-            <p>Pilih busana favorit Anda dan lakukan pemesanan dengan mudah.</p>
+            <p>Pilih busana favorit Anda atau cari model yang sesuai dengan gaya harian.</p>
           </div>
           {!uid && <Link href="/daftar">Sudah siap belanja? Daftar akun</Link>}
           {penjual && <Link href="/dashboard">Kelola produk di Dashboard</Link>}
         </div>
 
-        {!produk?.length && (
-          <div className="panel">
-            <p style={{ margin: 0 }}>Koleksi produk sedang diperbarui. Silakan hubungi kami lewat halaman <Link href="/kontak">Kontak</Link>.</p>
-          </div>
-        )}
+        <CatalogGrid
+          items={items}
+          uid={uid}
+          penjual={penjual}
+          promptDaftar={promptDaftar}
+          beliAction={beli}
+          chatAction={mulaiChat}
+        />
+      </section>
 
-        <ul className="grid">
-          {produk?.map(p => {
-            const f = urlFoto(p.foto)
-            return (
-              <li key={p.id} className="kartu">
-                <Link href={`/produk/${p.id}`} className="kartu-link" aria-label={`Lihat detail ${p.nama}`}>
-                  {f ? (
-                    <img className="foto" src={f} alt={p.nama} loading="lazy" />
-                  ) : (
-                    <div className="foto" aria-hidden="true">{p.nama.slice(0, 1).toUpperCase()}</div>
-                  )}
-                </Link>
-                <div className="isi">
-                  <h3>
-                    <Link href={`/produk/${p.id}`} className="kartu-judul">{p.nama}</Link>
-                  </h3>
-                  <span className="harga">Rp{p.harga.toLocaleString('id-ID')}</span>
-                  <small>{p.stok > 0 ? `Stok tersedia: ${p.stok}` : 'Stok habis'}</small>
-
-                  {!penjual && (
-                    <div className="aksi">
-                      {p.stok > 0 && (
-                        uid
-                          ? kirim(beli, p.id, 'Beli', undefined)
-                          : <Link href={promptDaftar} className="btn">Beli</Link>
-                      )}
-                      {uid
-                        ? kirim(mulaiChat, p.id, 'Chat', 'secondary')
-                        : <Link href={promptDaftar} className="btn secondary">Chat</Link>}
-                    </div>
-                  )}
-                </div>
-              </li>
-            )
-          })}
-        </ul>
+      <section className="editorial-cta" aria-label="Tentang dan Konsultasi ZAR’S">
+        <div>
+          <span className="eyebrow">Filosofi &amp; Layanan</span>
+          <h2>Butuh Saran Ukuran atau Pesanan Khusus?</h2>
+          <p style={{ color: 'var(--s)', maxWidth: '56ch', margin: 0 }}>
+            Kenali cerita di balik potongan modern minimalis ZAR’S atau konsultasikan kebutuhan
+            busana Anda bersama tim kami.
+          </p>
+        </div>
+        <div className="hero-actions">
+          <Link href="/tentang" className="btn secondary">Tentang Kami</Link>
+          <Link href="/kontak" className="btn">Hubungi Kami</Link>
+        </div>
       </section>
     </>
   )

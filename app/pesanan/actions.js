@@ -1,5 +1,6 @@
 'use server'
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import { createClient } from '../../lib/supabase'
 import { kirimBukti } from '../../lib/email'
 
@@ -13,6 +14,8 @@ export async function beli(form) {
   }
   const { error } = await supabase.rpc('buat_pesanan', { p_produk: Number(form.get('id')) })
   if (error) ke(error.message)
+  revalidatePath('/')
+  revalidatePath('/dashboard')
   ke('Pesanan dibuat. Silakan transfer.')
 }
 
@@ -39,5 +42,7 @@ export async function kirimUlang(form) {
 export async function batalkan(form) {
   const supabase = await createClient()
   const { error } = await supabase.rpc('ubah_pesanan', { p_id: Number(form.get('id')), p_status: 'batal' })
+  revalidatePath('/')
+  revalidatePath('/dashboard')
   ke(error ? error.message : 'Pesanan dibatalkan.')
 }
